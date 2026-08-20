@@ -1,0 +1,3370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>In Their Paws</title>
+
+    <!-- A-Frame -->
+    <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* =====================================================
+           TOP STATUS
+        ===================================================== */
+
+        #statusBar {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+
+            z-index: 1000;
+
+            min-width: 280px;
+
+            padding: 10px 18px;
+
+            border-radius: 30px;
+
+            background: rgba(0, 0, 0, 0.65);
+
+            color: white;
+
+            text-align: center;
+
+            font-size: 14px;
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           CROSSHAIR
+        ===================================================== */
+
+        #crosshair {
+            position: fixed;
+
+            left: 50%;
+            top: 50%;
+
+            transform: translate(-50%, -50%);
+
+            width: 14px;
+            height: 14px;
+
+            border: 2px solid white;
+
+            border-radius: 50%;
+
+            z-index: 999;
+
+            pointer-events: none;
+
+            box-shadow:
+                0 0 4px rgba(0,0,0,0.8);
+        }
+
+
+        /* =====================================================
+           START OVERLAY
+        ===================================================== */
+
+        #startOverlay {
+            position: fixed;
+
+            inset: 0;
+
+            z-index: 5000;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            background:
+                linear-gradient(
+                    rgba(0,0,0,0.82),
+                    rgba(0,0,0,0.88)
+                );
+
+            color: white;
+
+            text-align: center;
+
+            padding: 30px;
+        }
+
+
+        #startCard {
+            max-width: 750px;
+            width: 100%;
+
+            padding: 45px;
+
+            border-radius: 24px;
+
+            background:
+                rgba(22,22,22,0.96);
+
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.5);
+        }
+
+
+        #startCard h1 {
+            font-size: 44px;
+            margin: 0 0 12px;
+
+            letter-spacing: 2px;
+        }
+
+
+        #startCard h2 {
+            font-size: 18px;
+            font-weight: normal;
+
+            color: #d0d0d0;
+
+            margin-bottom: 25px;
+        }
+
+
+        #startCard p {
+            font-size: 16px;
+
+            line-height: 1.7;
+
+            color: #bdbdbd;
+        }
+
+
+        #startButton {
+            margin-top: 25px;
+
+            padding: 15px 32px;
+
+            border: none;
+
+            border-radius: 12px;
+
+            background: #7c5a40;
+
+            color: white;
+
+            font-size: 17px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+
+        #startButton:hover {
+            transform: scale(1.04);
+
+            background: #956d4c;
+        }
+
+
+        /* =====================================================
+           GAME PANEL
+        ===================================================== */
+
+        #gameUI {
+            position: fixed;
+
+            left: 50%;
+            bottom: 25px;
+
+            transform: translateX(-50%);
+
+            z-index: 2000;
+
+            width: min(700px, 92vw);
+
+            padding: 20px;
+
+            border-radius: 18px;
+
+            background:
+                rgba(0,0,0,0.78);
+
+            color: white;
+
+            text-align: center;
+
+            box-shadow:
+                0 10px 40px rgba(0,0,0,0.35);
+        }
+
+
+        #gameTitle {
+            font-size: 23px;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+        }
+
+
+        #gameDescription {
+            font-size: 15px;
+
+            line-height: 1.5;
+
+            color: #d7d7d7;
+
+            margin-bottom: 15px;
+        }
+
+
+        /* =====================================================
+           BUTTON GRID
+        ===================================================== */
+
+        #buttons {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: center;
+
+            gap: 10px;
+        }
+
+
+        .gameButton {
+            min-width: 150px;
+
+            padding: 12px 18px;
+
+            border: none;
+
+            border-radius: 10px;
+
+            background: #5d5d5d;
+
+            color: white;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.15s,
+                background 0.15s;
+        }
+
+
+        .gameButton:hover {
+            transform: translateY(-2px);
+
+            background: #777;
+        }
+
+
+        .gameButton.green {
+            background: #4f7458;
+        }
+
+
+        .gameButton.green:hover {
+            background: #628e6d;
+        }
+
+
+        .gameButton.brown {
+            background: #7b563a;
+        }
+
+
+        .gameButton.brown:hover {
+            background: #976c4a;
+        }
+
+
+        .gameButton.blue {
+            background: #476e89;
+        }
+
+
+        .gameButton.blue:hover {
+            background: #5885a5;
+        }
+
+
+        .gameButton.red {
+            background: #814949;
+        }
+
+
+        .gameButton.red:hover {
+            background: #a45b5b;
+        }
+
+
+        .gameButton.disabled {
+            opacity: 0.4;
+
+            cursor: default;
+
+            transform: none;
+        }
+
+
+        /* =====================================================
+           HELP PROGRESS
+        ===================================================== */
+
+        #progress {
+            margin-top: 12px;
+
+            font-size: 13px;
+
+            color: #aaa;
+        }
+
+
+        /* =====================================================
+           INSTRUCTIONS
+        ===================================================== */
+
+        #controls {
+            position: fixed;
+
+            right: 15px;
+            top: 15px;
+
+            z-index: 1000;
+
+            padding: 12px 15px;
+
+            background:
+                rgba(0,0,0,0.55);
+
+            color: #ddd;
+
+            border-radius: 10px;
+
+            font-size: 12px;
+
+            line-height: 1.6;
+
+            pointer-events: none;
+        }
+
+
+        /* =====================================================
+           DOG POV MESSAGE
+        ===================================================== */
+
+        #dogMessage {
+            position: fixed;
+
+            left: 50%;
+            top: 18%;
+
+            transform: translateX(-50%);
+
+            z-index: 1200;
+
+            max-width: 650px;
+
+            padding: 14px 22px;
+
+            border-radius: 15px;
+
+            background:
+                rgba(0,0,0,0.52);
+
+            color: white;
+
+            text-align: center;
+
+            font-size: 18px;
+
+            line-height: 1.5;
+
+            pointer-events: none;
+
+            opacity: 0;
+
+            transition: opacity 0.5s;
+        }
+
+
+        /* =====================================================
+           FADE
+        ===================================================== */
+
+        #fadeScreen {
+            position: fixed;
+
+            inset: 0;
+
+            z-index: 4500;
+
+            background: black;
+
+            opacity: 0;
+
+            pointer-events: none;
+
+            transition: opacity 0.5s;
+        }
+
+
+        /* =====================================================
+           HIDDEN
+        ===================================================== */
+
+        .hidden {
+            display: none !important;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 650px) {
+
+            #startCard {
+                padding: 25px;
+            }
+
+            #startCard h1 {
+                font-size: 32px;
+            }
+
+            #controls {
+                display: none;
+            }
+
+            #gameUI {
+                bottom: 10px;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     START SCREEN
+========================================================= -->
+
+<div id="startOverlay">
+
+    <div id="startCard">
+
+        <h1>IN THEIR PAWS</h1>
+
+        <h2>
+            An immersive empathy experience
+        </h2>
+
+        <p>
+            Seeing abandoned or injured animals,
+            especially those helpless and struggling
+            to walk, can break our hearts.
+        </p>
+
+        <p>
+            In this experience, you will temporarily
+            see the world from the perspective of
+            an injured stray dog.
+        </p>
+
+        <p>
+            You will experience its vulnerability,
+            return to your human perspective,
+            and decide whether you will help.
+        </p>
+
+        <button id="startButton">
+            BEGIN EXPERIENCE
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     TOP STATUS
+========================================================= -->
+
+<div id="statusBar">
+    HUMAN PERSPECTIVE
+</div>
+
+
+<!-- =========================================================
+     CROSSHAIR
+========================================================= -->
+
+<div id="crosshair"></div>
+
+
+<!-- =========================================================
+     CONTROLS
+========================================================= -->
+
+<div id="controls">
+
+    <strong>CONTROLS</strong><br>
+
+    W / A / S / D — Move<br>
+
+    Mouse — Look around<br>
+
+    Mouse click — Select
+
+</div>
+
+
+<!-- =========================================================
+     DOG MESSAGE
+========================================================= -->
+
+<div id="dogMessage"></div>
+
+
+<!-- =========================================================
+     GAME UI
+========================================================= -->
+
+<div id="gameUI">
+
+    <div id="gameTitle">
+        IN THEIR PAWS
+    </div>
+
+    <div id="gameDescription">
+        You are standing near an injured stray dog.
+        What would you do?
+    </div>
+
+    <div id="buttons">
+
+        <button
+            id="experienceButton"
+            class="gameButton brown"
+        >
+            EXPERIENCE AS DOG
+        </button>
+
+
+        <button
+            id="comeOutButton"
+            class="gameButton hidden"
+        >
+            COME OUT
+        </button>
+
+
+        <button
+            id="helpButton"
+            class="gameButton green hidden"
+        >
+            HELP
+        </button>
+
+
+        <button
+            id="walkButton"
+            class="gameButton red hidden"
+        >
+            WALK AWAY
+        </button>
+
+
+        <button
+            id="foodButton"
+            class="gameButton brown hidden"
+        >
+            FOOD
+        </button>
+
+
+        <button
+            id="waterButton"
+            class="gameButton blue hidden"
+        >
+            WATER
+        </button>
+
+
+        <button
+            id="aidButton"
+            class="gameButton red hidden"
+        >
+            FIRST AID
+        </button>
+
+
+        <button
+            id="shelterButton"
+            class="gameButton green hidden"
+        >
+            TAKE TO SHELTER
+        </button>
+
+
+        <button
+            id="restartButton"
+            class="gameButton brown hidden"
+        >
+            RESTART EXPERIENCE
+        </button>
+
+    </div>
+
+
+    <div
+        id="progress"
+        class="hidden"
+    >
+        Care progress: 0 / 4
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     FADE
+========================================================= -->
+
+<div id="fadeScreen"></div>
+
+
+<!-- =========================================================
+     A-FRAME WORLD
+========================================================= -->
+
+<a-scene
+    id="scene"
+
+    embedded
+
+    renderer="
+        colorManagement: true;
+        physicallyCorrectLights: true;
+    "
+
+    fog="
+        type: exponential;
+        color: #59636b;
+        density: 0.01;
+    "
+>
+
+
+    <!-- =====================================================
+         LIGHTING
+    ====================================================== -->
+
+    <a-entity
+        light="
+            type: ambient;
+            color: #ffffff;
+            intensity: 0.7;
+        "
+    ></a-entity>
+
+
+    <a-entity
+        light="
+            type: directional;
+            color: #ffffff;
+            intensity: 0.8;
+        "
+        position="5 10 5"
+    ></a-entity>
+
+
+    <!-- =====================================================
+         SKY
+    ====================================================== -->
+
+    <a-sky
+        id="sky"
+        color="#68737c"
+    ></a-sky>
+
+
+    <!-- =====================================================
+         GROUND
+    ====================================================== -->
+
+    <a-plane
+        position="0 0 0"
+
+        rotation="-90 0 0"
+
+        width="60"
+        height="60"
+
+        color="#555555"
+    ></a-plane>
+
+
+    <!-- =====================================================
+         ROAD
+    ====================================================== -->
+
+    <a-plane
+        position="0 0.02 0"
+
+        rotation="-90 0 0"
+
+        width="12"
+        height="60"
+
+        color="#292929"
+    ></a-plane>
+
+
+    <!-- =====================================================
+         SIDEWALKS
+    ====================================================== -->
+
+    <a-box
+        position="-8 0.2 0"
+
+        width="4"
+        height="0.4"
+        depth="60"
+
+        color="#777777"
+    ></a-box>
+
+
+    <a-box
+        position="8 0.2 0"
+
+        width="4"
+        height="0.4"
+        depth="60"
+
+        color="#777777"
+    ></a-box>
+
+
+    <!-- =====================================================
+         BUILDINGS
+    ====================================================== -->
+
+    <a-box
+        position="-11 3 0"
+
+        width="5"
+        height="6"
+        depth="45"
+
+        color="#504640"
+    ></a-box>
+
+
+    <a-box
+        position="11 3 0"
+
+        width="5"
+        height="6"
+        depth="45"
+
+        color="#465054"
+    ></a-box>
+
+
+    <!-- WINDOWS -->
+
+    <a-box
+        position="-8.45 4 -8"
+
+        width="0.1"
+        height="1.2"
+        depth="1.8"
+
+        color="#7895a1"
+    ></a-box>
+
+
+    <a-box
+        position="-8.45 4 0"
+
+        width="0.1"
+        height="1.2"
+        depth="1.8"
+
+        color="#7895a1"
+    ></a-box>
+
+
+    <a-box
+        position="-8.45 4 8"
+
+        width="0.1"
+        height="1.2"
+        depth="1.8"
+
+        color="#7895a1"
+    ></a-box>
+
+
+    <a-box
+        position="8.45 4 -8"
+
+        width="0.1"
+        height="1.2"
+        depth="1.8"
+
+        color="#7895a1"
+    ></a-box>
+
+
+    <a-box
+        position="8.45 4 0"
+
+        width="0.1"
+        height="1.2"
+        depth="1.8"
+
+        color="#7895a1"
+    ></a-box>
+
+
+    <a-box
+        position="8.45 4 8"
+
+        width="0.1"
+        height="1.2"
+        depth="1.8"
+
+        color="#7895a1"
+    ></a-box>
+
+
+    <!-- =====================================================
+         STREET LIGHTS
+    ====================================================== -->
+
+    <a-entity position="-5.5 0 -7">
+
+        <a-cylinder
+            position="0 2.5 0"
+
+            radius="0.08"
+            height="5"
+
+            color="#232323"
+        ></a-cylinder>
+
+        <a-sphere
+            position="0 5 0"
+
+            radius="0.25"
+
+            color="#fff0be"
+
+            light="
+                type: point;
+                intensity: 0.8;
+                distance: 8;
+            "
+        ></a-sphere>
+
+    </a-entity>
+
+
+    <a-entity position="5.5 0 5">
+
+        <a-cylinder
+            position="0 2.5 0"
+
+            radius="0.08"
+            height="5"
+
+            color="#232323"
+        ></a-cylinder>
+
+        <a-sphere
+            position="0 5 0"
+
+            radius="0.25"
+
+            color="#fff0be"
+
+            light="
+                type: point;
+                intensity: 0.8;
+                distance: 8;
+            "
+        ></a-sphere>
+
+    </a-entity>
+
+
+    <!-- =====================================================
+         TRASH
+    ====================================================== -->
+
+    <a-cylinder
+        position="-5.3 0.7 -2"
+
+        radius="0.45"
+        height="1.4"
+
+        color="#30373a"
+    ></a-cylinder>
+
+
+    <a-box
+        position="4.8 0.3 2"
+
+        width="0.5"
+        height="0.5"
+        depth="0.5"
+
+        rotation="10 20 15"
+
+        color="#777777"
+    ></a-box>
+
+
+    <a-box
+        position="-4.5 0.22 5"
+
+        width="0.4"
+        height="0.4"
+        depth="0.4"
+
+        rotation="15 0 20"
+
+        color="#777777"
+    ></a-box>
+
+
+    <!-- =====================================================
+         CAR
+    ====================================================== -->
+
+    <a-entity
+        position="3 0.65 -10"
+    >
+
+        <a-box
+            width="2.6"
+            height="0.85"
+            depth="4.5"
+
+            color="#33495b"
+        ></a-box>
+
+
+        <a-box
+            position="0 0.55 -0.2"
+
+            width="2.1"
+            height="0.65"
+            depth="2"
+
+            color="#4b6576"
+
+            opacity="0.8"
+
+            transparent="true"
+        ></a-box>
+
+
+        <a-cylinder
+            position="-1.1 -0.15 1.35"
+
+            radius="0.35"
+            height="0.18"
+
+            rotation="0 0 90"
+
+            color="#111111"
+        ></a-cylinder>
+
+
+        <a-cylinder
+            position="1.1 -0.15 1.35"
+
+            radius="0.35"
+            height="0.18"
+
+            rotation="0 0 90"
+
+            color="#111111"
+        ></a-cylinder>
+
+
+        <a-cylinder
+            position="-1.1 -0.15 -1.35"
+
+            radius="0.35"
+            height="0.18"
+
+            rotation="0 0 90"
+
+            color="#111111"
+        ></a-cylinder>
+
+
+        <a-cylinder
+            position="1.1 -0.15 -1.35"
+
+            radius="0.35"
+            height="0.18"
+
+            rotation="0 0 90"
+
+            color="#111111"
+        ></a-cylinder>
+
+    </a-entity>
+
+
+    <!-- =====================================================
+         CURB
+    ====================================================== -->
+
+    <a-box
+        position="0 0.18 -1.5"
+
+        width="12"
+        height="0.35"
+        depth="0.6"
+
+        color="#909090"
+    ></a-box>
+
+
+    <!-- =====================================================
+         DOG
+    ====================================================== -->
+
+    <a-entity
+        id="dog"
+        position="0 0 -5"
+    >
+
+        <!-- BODY -->
+
+        <a-box
+            position="0 0.65 0"
+
+            width="1.25"
+            height="0.7"
+            depth="1.8"
+
+            color="#8e5d40"
+        ></a-box>
+
+
+        <!-- HEAD -->
+
+        <a-sphere
+            position="0 1.08 -0.95"
+
+            radius="0.5"
+
+            color="#966548"
+        ></a-sphere>
+
+
+        <!-- MUZZLE -->
+
+        <a-sphere
+            position="0 0.93 -1.38"
+
+            radius="0.23"
+
+            color="#b27e59"
+
+            scale="1 0.7 1"
+        ></a-sphere>
+
+
+        <!-- NOSE -->
+
+        <a-sphere
+            position="0 0.94 -1.56"
+
+            radius="0.10"
+
+            color="#101010"
+        ></a-sphere>
+
+
+        <!-- EYES -->
+
+        <a-sphere
+            position="-0.2 1.17 -1.18"
+
+            radius="0.055"
+
+            color="#111111"
+        ></a-sphere>
+
+
+        <a-sphere
+            position="0.2 1.17 -1.18"
+
+            radius="0.055"
+
+            color="#111111"
+        ></a-sphere>
+
+
+        <!-- EARS -->
+
+        <a-box
+            position="-0.37 1.25 -0.95"
+
+            width="0.22"
+            height="0.5"
+            depth="0.25"
+
+            rotation="0 0 -20"
+
+            color="#613d2c"
+        ></a-box>
+
+
+        <a-box
+            position="0.37 1.25 -0.95"
+
+            width="0.22"
+            height="0.5"
+            depth="0.25"
+
+            rotation="0 0 20"
+
+            color="#613d2c"
+        ></a-box>
+
+
+        <!-- TAIL -->
+
+        <a-cylinder
+            position="0 0.85 0.92"
+
+            radius="0.11"
+            height="0.9"
+
+            rotation="35 0 0"
+
+            color="#69422e"
+        ></a-cylinder>
+
+
+        <!-- LEFT FRONT LEG -->
+
+        <a-box
+            position="-0.35 0.28 -0.52"
+
+            width="0.25"
+            height="0.7"
+            depth="0.28"
+
+            color="#744930"
+        ></a-box>
+
+
+        <!-- INJURED RIGHT FRONT LEG -->
+
+        <a-box
+            position="0.35 0.24 -0.52"
+
+            width="0.25"
+            height="0.55"
+            depth="0.28"
+
+            rotation="0 0 -20"
+
+            color="#70452f"
+        ></a-box>
+
+
+        <!-- BACK LEGS -->
+
+        <a-box
+            position="-0.42 0.30 0.52"
+
+            width="0.27"
+            height="0.7"
+            depth="0.3"
+
+            color="#6c432f"
+        ></a-box>
+
+
+        <a-box
+            position="0.42 0.30 0.52"
+
+            width="0.27"
+            height="0.7"
+            depth="0.3"
+
+            color="#6c432f"
+        ></a-box>
+
+
+        <!-- INJURY MARK -->
+
+        <a-sphere
+            id="injuryMark"
+
+            position="0.37 0.35 -0.52"
+
+            radius="0.12"
+
+            color="#7a3030"
+        ></a-sphere>
+
+
+        <!-- SHADOW -->
+
+        <a-ellipse
+            position="0 0.01 0"
+
+            rotation="-90 0 0"
+
+            radius="1 0.7"
+
+            material="
+                color:#111111;
+                opacity:0.28;
+                transparent:true;
+            "
+        ></a-ellipse>
+
+    </a-entity>
+
+
+    <!-- =====================================================
+         FOOD BOWL
+    ====================================================== -->
+
+    <a-entity
+        id="foodObject"
+
+        visible="false"
+
+        position="-1 0.15 -5"
+    >
+
+        <a-cylinder
+            radius="0.45"
+            height="0.12"
+
+            color="#aaa298"
+        ></a-cylinder>
+
+
+        <a-cylinder
+            position="0 0.09 0"
+
+            radius="0.32"
+            height="0.08"
+
+            color="#8d5f31"
+        ></a-cylinder>
+
+    </a-entity>
+
+
+    <!-- =====================================================
+         WATER BOWL
+    ====================================================== -->
+
+    <a-entity
+        id="waterObject"
+
+        visible="false"
+
+        position="1 0.15 -5"
+    >
+
+        <a-cylinder
+            radius="0.45"
+            height="0.12"
+
+            color="#aaa298"
+        ></a-cylinder>
+
+
+        <a-cylinder
+            position="0 0.09 0"
+
+            radius="0.32"
+            height="0.08"
+
+            color="#5b9ac0"
+        ></a-cylinder>
+
+    </a-entity>
+
+
+    <!-- =====================================================
+         FIRST AID
+    ====================================================== -->
+
+    <a-entity
+        id="aidObject"
+
+        visible="false"
+
+        position="0 0.45 -4"
+    >
+
+        <a-box
+            width="0.9"
+            height="0.55"
+            depth="0.45"
+
+            color="#e0e0e0"
+        ></a-box>
+
+
+        <a-box
+            width="0.14"
+            height="0.35"
+            depth="0.07"
+
+            position="0 0 0.24"
+
+            color="#bb3737"
+        ></a-box>
+
+
+        <a-box
+            width="0.35"
+            height="0.14"
+            depth="0.07"
+
+            position="0 0 0.24"
+
+            color="#bb3737"
+        ></a-box>
+
+    </a-entity>
+
+
+    <!-- =====================================================
+         SHELTER
+    ====================================================== -->
+
+    <a-entity
+        id="shelter"
+        visible="false"
+        position="0 0 -20"
+    >
+
+        <!-- BACK -->
+
+        <a-box
+            position="0 2 -2"
+
+            width="12"
+            height="4"
+            depth="0.3"
+
+            color="#d9d2c7"
+        ></a-box>
+
+
+        <!-- LEFT -->
+
+        <a-box
+            position="-6 2 0"
+
+            width="0.3"
+            height="4"
+            depth="4"
+
+            color="#c5bdb0"
+        ></a-box>
+
+
+        <!-- RIGHT -->
+
+        <a-box
+            position="6 2 0"
+
+            width="0.3"
+            height="4"
+            depth="4"
+
+            color="#c5bdb0"
+        ></a-box>
+
+
+        <!-- FLOOR -->
+
+        <a-box
+            position="0 0 0"
+
+            width="12"
+            height="0.15"
+            depth="8"
+
+            color="#aa9478"
+        ></a-box>
+
+
+        <!-- SIGN -->
+
+        <a-text
+            value="ANIMAL RESCUE SHELTER"
+
+            position="0 3.2 -1.75"
+
+            align="center"
+
+            width="8"
+
+            color="#40372f"
+        ></a-text>
+
+
+        <!-- BED -->
+
+        <a-box
+            position="0 0.25 0"
+
+            width="3.5"
+            height="0.3"
+            depth="2.2"
+
+            color="#706a64"
+        ></a-box>
+
+
+        <!-- BLANKET -->
+
+        <a-box
+            position="0 0.44 0"
+
+            width="3"
+            height="0.12"
+            depth="1.8"
+
+            color="#876d5f"
+        ></a-box>
+
+
+        <!-- FOOD -->
+
+        <a-cylinder
+            position="2.2 0.35 0"
+
+            radius="0.45"
+            height="0.1"
+
+            color="#8e6338"
+        ></a-cylinder>
+
+
+        <!-- WATER -->
+
+        <a-cylinder
+            position="-2.2 0.35 0"
+
+            radius="0.45"
+            height="0.1"
+
+            color="#6398b8"
+        ></a-cylinder>
+
+
+        <!-- LIGHT -->
+
+        <a-sphere
+            position="0 3.7 1"
+
+            radius="0.2"
+
+            color="#fff1c5"
+
+            light="
+                type: point;
+                intensity: 1;
+                distance: 10;
+            "
+        ></a-sphere>
+
+    </a-entity>
+
+
+    <!-- =====================================================
+         CAMERA RIG
+    ====================================================== -->
+
+    <a-entity
+        id="player"
+        position="0 1.6 5"
+    >
+
+        <a-camera
+            id="camera"
+
+            look-controls="
+                enabled:true;
+                pointerLockEnabled:false;
+            "
+
+            wasd-controls="
+                enabled:false;
+            "
+        ></a-camera>
+
+    </a-entity>
+
+
+</a-scene>
+
+
+<script>
+
+/* ============================================================
+   GAME REFERENCES
+============================================================ */
+
+const startOverlay =
+    document.getElementById(
+        "startOverlay"
+    );
+
+const startButton =
+    document.getElementById(
+        "startButton"
+    );
+
+const statusBar =
+    document.getElementById(
+        "statusBar"
+    );
+
+const gameTitle =
+    document.getElementById(
+        "gameTitle"
+    );
+
+const gameDescription =
+    document.getElementById(
+        "gameDescription"
+    );
+
+const progressText =
+    document.getElementById(
+        "progress"
+    );
+
+const dogMessage =
+    document.getElementById(
+        "dogMessage"
+    );
+
+const fadeScreen =
+    document.getElementById(
+        "fadeScreen"
+    );
+
+const player =
+    document.getElementById(
+        "player"
+    );
+
+const camera =
+    document.getElementById(
+        "camera"
+    );
+
+const dog =
+    document.getElementById(
+        "dog"
+    );
+
+const injuryMark =
+    document.getElementById(
+        "injuryMark"
+    );
+
+const foodObject =
+    document.getElementById(
+        "foodObject"
+    );
+
+const waterObject =
+    document.getElementById(
+        "waterObject"
+    );
+
+const aidObject =
+    document.getElementById(
+        "aidObject"
+    );
+
+const shelter =
+    document.getElementById(
+        "shelter"
+    );
+
+const sky =
+    document.getElementById(
+        "sky"
+    );
+
+const scene =
+    document.getElementById(
+        "scene"
+    );
+
+
+/* ============================================================
+   BUTTONS
+============================================================ */
+
+const experienceButton =
+    document.getElementById(
+        "experienceButton"
+    );
+
+const comeOutButton =
+    document.getElementById(
+        "comeOutButton"
+    );
+
+const helpButton =
+    document.getElementById(
+        "helpButton"
+    );
+
+const walkButton =
+    document.getElementById(
+        "walkButton"
+    );
+
+const foodButton =
+    document.getElementById(
+        "foodButton"
+    );
+
+const waterButton =
+    document.getElementById(
+        "waterButton"
+    );
+
+const aidButton =
+    document.getElementById(
+        "aidButton"
+    );
+
+const shelterButton =
+    document.getElementById(
+        "shelterButton"
+    );
+
+const restartButton =
+    document.getElementById(
+        "restartButton"
+    );
+
+
+/* ============================================================
+   GAME STATES
+============================================================ */
+
+const STATES = {
+
+    HUMAN: "human",
+
+    DOG: "dog",
+
+    DECISION: "decision",
+
+    HELP: "help",
+
+    COMPLETE: "complete"
+
+};
+
+
+let state =
+    STATES.HUMAN;
+
+
+/* ============================================================
+   HELP PROGRESS
+============================================================ */
+
+let helpProgress = {
+
+    food: false,
+
+    water: false,
+
+    aid: false,
+
+    shelter: false
+
+};
+
+
+/* ============================================================
+   MOVEMENT
+============================================================ */
+
+const keys = {
+
+    w: false,
+
+    a: false,
+
+    s: false,
+
+    d: false
+
+};
+
+
+let humanSpeed = 0.09;
+
+let dogSpeed = 0.028;
+
+
+/* ============================================================
+   AUDIO
+============================================================ */
+
+let audioContext = null;
+
+let ambientOscillator = null;
+
+let ambientGain = null;
+
+
+function initAudio() {
+
+    if (audioContext) {
+        return;
+    }
+
+    try {
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    } catch (error) {
+
+        console.log(
+            "Audio unavailable."
+        );
+
+    }
+
+}
+
+
+function tone(
+    frequency,
+    duration,
+    volume = 0.03
+) {
+
+    if (!audioContext) {
+        return;
+    }
+
+    if (
+        audioContext.state ===
+        "suspended"
+    ) {
+
+        audioContext.resume();
+
+    }
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    oscillator.type =
+        "sine";
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        0.0001,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        volume,
+        audioContext.currentTime + 0.03
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        audioContext.destination
+    );
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime +
+        duration +
+        0.05
+    );
+
+}
+
+
+function startDogAmbient() {
+
+    if (
+        !audioContext ||
+        ambientOscillator
+    ) {
+
+        return;
+
+    }
+
+    ambientOscillator =
+        audioContext.createOscillator();
+
+    ambientGain =
+        audioContext.createGain();
+
+    ambientOscillator.type =
+        "sine";
+
+    ambientOscillator.frequency.value =
+        55;
+
+    ambientGain.gain.value =
+        0.008;
+
+    ambientOscillator.connect(
+        ambientGain
+    );
+
+    ambientGain.connect(
+        audioContext.destination
+    );
+
+    ambientOscillator.start();
+
+}
+
+
+function stopDogAmbient() {
+
+    if (!ambientOscillator) {
+        return;
+    }
+
+    try {
+
+        ambientOscillator.stop();
+
+    } catch (error) {}
+
+    ambientOscillator = null;
+
+    ambientGain = null;
+
+}
+
+
+function whimper() {
+
+    tone(
+        300,
+        0.4,
+        0.03
+    );
+
+    setTimeout(
+        () => {
+            tone(
+                220,
+                0.35,
+                0.02
+            );
+        },
+        150
+    );
+
+}
+
+
+/* ============================================================
+   SPEECH
+============================================================ */
+
+function speak(text) {
+
+    if (
+        !("speechSynthesis" in window)
+    ) {
+
+        return;
+
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech =
+        new SpeechSynthesisUtterance(
+            text
+        );
+
+    speech.rate =
+        0.95;
+
+    speech.pitch =
+        1;
+
+    speech.volume =
+        0.8;
+
+    window.speechSynthesis.speak(
+        speech
+    );
+
+}
+
+
+/* ============================================================
+   UI HELPERS
+============================================================ */
+
+function hideAllButtons() {
+
+    document
+        .querySelectorAll(
+            ".gameButton"
+        )
+        .forEach(
+            button => {
+                button.classList.add(
+                    "hidden"
+                );
+            }
+        );
+
+}
+
+
+function showButton(button) {
+
+    button.classList.remove(
+        "hidden"
+    );
+
+}
+
+
+function setMessage(
+    title,
+    description
+) {
+
+    gameTitle.textContent =
+        title;
+
+    gameDescription.textContent =
+        description;
+
+}
+
+
+function updateProgress() {
+
+    const count =
+        Object.values(
+            helpProgress
+        ).filter(
+            value => value === true
+        ).length;
+
+    progressText.textContent =
+        `Care progress: ${count} / 4`;
+
+}
+
+
+/* ============================================================
+   FADE
+============================================================ */
+
+function fadeOut() {
+
+    return new Promise(
+        resolve => {
+
+            fadeScreen.style.opacity =
+                "1";
+
+            setTimeout(
+                resolve,
+                500
+            );
+
+        }
+    );
+
+}
+
+
+function fadeIn() {
+
+    fadeScreen.style.opacity =
+        "0";
+
+}
+
+
+/* ============================================================
+   START SCREEN
+============================================================ */
+
+startButton.addEventListener(
+    "click",
+    () => {
+
+        initAudio();
+
+        startOverlay.classList.add(
+            "hidden"
+        );
+
+        setMessage(
+
+            "IN THEIR PAWS",
+
+            "You are standing near an injured stray dog. What would you do?"
+
+        );
+
+        statusBar.textContent =
+            "HUMAN PERSPECTIVE";
+
+        speak(
+            "Welcome to In Their Paws."
+        );
+
+    }
+);
+
+
+/* ============================================================
+   INITIAL STATE
+============================================================ */
+
+function initializeGame() {
+
+    hideAllButtons();
+
+    showButton(
+        experienceButton
+    );
+
+    experienceButton.textContent =
+        "EXPERIENCE AS DOG";
+
+    progressText.classList.add(
+        "hidden"
+    );
+
+    shelter.setAttribute(
+        "visible",
+        false
+    );
+
+    dog.setAttribute(
+        "visible",
+        true
+    );
+
+    foodObject.setAttribute(
+        "visible",
+        false
+    );
+
+    waterObject.setAttribute(
+        "visible",
+        false
+    );
+
+    aidObject.setAttribute(
+        "visible",
+        false
+    );
+
+    injuryMark.setAttribute(
+        "visible",
+        true
+    );
+
+    player.object3D.position.set(
+        0,
+        1.6,
+        5
+    );
+
+    state =
+        STATES.HUMAN;
+
+}
+
+
+/* ============================================================
+   EXPERIENCE AS DOG
+============================================================ */
+
+experienceButton.addEventListener(
+    "click",
+    async () => {
+
+        if (
+            state ===
+            STATES.COMPLETE
+        ) {
+
+            restartGame();
+
+            return;
+
+        }
+
+
+        initAudio();
+
+        await fadeOut();
+
+        state =
+            STATES.DOG;
+
+
+        statusBar.textContent =
+            "DOG PERSPECTIVE";
+
+
+        setMessage(
+
+            "YOU ARE NOW THE DOG",
+
+            "The world is bigger. Your injured leg is weak. You cannot easily ask anyone for help."
+
+        );
+
+
+        hideAllButtons();
+
+        showButton(
+            comeOutButton
+        );
+
+
+        /*
+         * Move player to dog.
+         */
+
+        player.object3D.position.set(
+            0,
+            0.65,
+            -4.1
+        );
+
+
+        /*
+         * Face forward.
+         */
+
+        player.object3D.rotation.set(
+            0,
+            Math.PI,
+            0
+        );
+
+
+        /*
+         * Dog itself becomes invisible
+         * because the camera is inside its
+         * perspective.
+         */
+
+        dog.setAttribute(
+            "visible",
+            false
+        );
+
+
+        /*
+         * Darker atmosphere.
+         */
+
+        sky.setAttribute(
+            "color",
+            "#515a62"
+        );
+
+
+        scene.setAttribute(
+            "fog",
+            `
+            type: exponential;
+            color:#515a62;
+            density:0.018;
+            `
+        );
+
+
+        startDogAmbient();
+
+        whimper();
+
+        showDogMessage(
+            "You are small. The world feels enormous."
+        );
+
+
+        setTimeout(
+            () => {
+
+                showDogMessage(
+                    "Try walking. Notice how difficult movement feels."
+                );
+
+            },
+            5000
+        );
+
+
+        setTimeout(
+            () => {
+
+                showDogMessage(
+                    "You cannot tell anyone what is wrong."
+                );
+
+            },
+            12000
+        );
+
+
+        speak(
+            "You are now experiencing the world as the dog."
+        );
+
+
+        fadeIn();
+
+    }
+);
+
+
+/* ============================================================
+   DOG MESSAGE
+============================================================ */
+
+function showDogMessage(
+    message
+) {
+
+    dogMessage.textContent =
+        message;
+
+    dogMessage.style.opacity =
+        "1";
+
+
+    setTimeout(
+        () => {
+
+            dogMessage.style.opacity =
+                "0";
+
+        },
+        3500
+    );
+
+}
+
+
+/* ============================================================
+   COME OUT
+============================================================ */
+
+comeOutButton.addEventListener(
+    "click",
+    async () => {
+
+        await fadeOut();
+
+
+        state =
+            STATES.DECISION;
+
+
+        stopDogAmbient();
+
+
+        dog.setAttribute(
+            "visible",
+            true
+        );
+
+
+        player.object3D.position.set(
+            0,
+            1.6,
+            5
+        );
+
+
+        player.object3D.rotation.set(
+            0,
+            0,
+            0
+        );
+
+
+        sky.setAttribute(
+            "color",
+            "#68737c"
+        );
+
+
+        scene.setAttribute(
+            "fog",
+            `
+            type: exponential;
+            color:#68737c;
+            density:0.01;
+            `
+        );
+
+
+        statusBar.textContent =
+            "HUMAN PERSPECTIVE";
+
+
+        setMessage(
+
+            "YOU ARE HUMAN AGAIN",
+
+            "You have experienced the dog's perspective. Now you see the suffering from the outside."
+
+        );
+
+
+        hideAllButtons();
+
+
+        showButton(
+            helpButton
+        );
+
+        showButton(
+            walkButton
+        );
+
+
+        speak(
+            "You are human again. The dog is still there."
+        );
+
+
+        fadeIn();
+
+    }
+);
+
+
+/* ============================================================
+   WALK AWAY
+============================================================ */
+
+walkButton.addEventListener(
+    "click",
+    () => {
+
+        setMessage(
+
+            "YOU WALKED AWAY",
+
+            "The dog is still alone. For an injured animal, one person stopping may be the difference between suffering alone and receiving help."
+
+        );
+
+
+        hideAllButtons();
+
+
+        showButton(
+            helpButton
+        );
+
+
+        helpButton.textContent =
+            "CHANGE YOUR CHOICE — HELP";
+
+
+        speak(
+            "The dog is still alone. You can still choose to help."
+        );
+
+    }
+);
+
+
+/* ============================================================
+   HELP
+============================================================ */
+
+helpButton.addEventListener(
+    "click",
+    () => {
+
+        state =
+            STATES.HELP;
+
+
+        helpButton.textContent =
+            "HELP";
+
+
+        setMessage(
+
+            "HOW WILL YOU HELP?",
+
+            "Choose actions to give the animal basic care and move it toward safety."
+
+        );
+
+
+        hideAllButtons();
+
+
+        showButton(
+            foodButton
+        );
+
+        showButton(
+            waterButton
+        );
+
+        showButton(
+            aidButton
+        );
+
+        showButton(
+            shelterButton
+        );
+
+
+        progressText.classList.remove(
+            "hidden"
+        );
+
+
+        foodObject.setAttribute(
+            "visible",
+            true
+        );
+
+
+        waterObject.setAttribute(
+            "visible",
+            true
+        );
+
+
+        aidObject.setAttribute(
+            "visible",
+            true
+        );
+
+
+        updateProgress();
+
+
+        speak(
+            "Choose how you would like to help."
+        );
+
+    }
+);
+
+
+/* ============================================================
+   FOOD
+============================================================ */
+
+foodButton.addEventListener(
+    "click",
+    () => {
+
+        if (
+            helpProgress.food
+        ) {
+
+            return;
+
+        }
+
+
+        helpProgress.food =
+            true;
+
+
+        setMessage(
+
+            "FOOD PROVIDED",
+
+            "The animal now has something to eat."
+
+        );
+
+
+        foodObject.setAttribute(
+            "position",
+            "0 0.15 -4.1"
+        );
+
+
+        tone(
+            440,
+            0.25
+        );
+
+
+        updateProgress();
+
+
+        speak(
+            "Food provided."
+        );
+
+    }
+);
+
+
+/* ============================================================
+   WATER
+============================================================ */
+
+waterButton.addEventListener(
+    "click",
+    () => {
+
+        if (
+            helpProgress.water
+        ) {
+
+            return;
+
+        }
+
+
+        helpProgress.water =
+            true;
+
+
+        setMessage(
+
+            "WATER PROVIDED",
+
+            "Clean water can be a small action that makes a big difference."
+
+        );
+
+
+        waterObject.setAttribute(
+            "position",
+            "0.7 0.15 -4.1"
+        );
+
+
+        tone(
+            520,
+            0.25
+        );
+
+
+        updateProgress();
+
+
+        speak(
+            "Water provided."
+        );
+
+    }
+);
+
+
+/* ============================================================
+   FIRST AID
+============================================================ */
+
+aidButton.addEventListener(
+    "click",
+    () => {
+
+        if (
+            helpProgress.aid
+        ) {
+
+            return;
+
+        }
+
+
+        helpProgress.aid =
+            true;
+
+
+        injuryMark.setAttribute(
+            "visible",
+            false
+        );
+
+
+        setMessage(
+
+            "BASIC ASSISTANCE PROVIDED",
+
+            "This is a simulation. A seriously injured animal should receive professional veterinary care."
+
+        );
+
+
+        aidObject.setAttribute(
+            "position",
+            "0 0.45 -4"
+        );
+
+
+        tone(
+            650,
+            0.3
+        );
+
+
+        updateProgress();
+
+
+        speak(
+            "Basic assistance has been provided. Serious injuries need veterinary care."
+        );
+
+    }
+);
+
+
+/* ============================================================
+   SHELTER
+============================================================ */
+
+shelterButton.addEventListener(
+    "click",
+    async () => {
+
+        /*
+         * Require basic care before shelter
+         */
+
+        if (
+            !helpProgress.food
+        ) {
+
+            setMessage(
+
+                "FOOD FIRST",
+
+                "Provide food before taking the animal to shelter."
+
+            );
+
+            return;
+
+        }
+
+
+        if (
+            !helpProgress.water
+        ) {
+
+            setMessage(
+
+                "WATER FIRST",
+
+                "Provide water before taking the animal to shelter."
+
+            );
+
+            return;
+
+        }
+
+
+        if (
+            !helpProgress.aid
+        ) {
+
+            setMessage(
+
+                "BASIC CARE FIRST",
+
+                "Provide basic assistance before moving the animal to safety."
+
+            );
+
+            return;
+
+        }
+
+
+        await fadeOut();
+
+
+        helpProgress.shelter =
+            true;
+
+
+        updateProgress();
+
+
+        state =
+            STATES.COMPLETE;
+
+
+        /*
+         * Hide street dog/world
+         */
+
+        dog.setAttribute(
+            "visible",
+            false
+        );
+
+
+        foodObject.setAttribute(
+            "visible",
+            false
+        );
+
+
+        waterObject.setAttribute(
+            "visible",
+            false
+        );
+
+
+        aidObject.setAttribute(
+            "visible",
+            false
+        );
+
+
+        /*
+         * Show shelter
+         */
+
+        shelter.setAttribute(
+            "visible",
+            true
+        );
+
+
+        /*
+         * Move player
+         */
+
+        player.object3D.position.set(
+            0,
+            1.6,
+            4
+        );
+
+
+        player.object3D.rotation.set(
+            0,
+            Math.PI,
+            0
+        );
+
+
+        /*
+         * Better atmosphere
+         */
+
+        sky.setAttribute(
+            "color",
+            "#9aab91"
+        );
+
+
+        scene.setAttribute(
+            "fog",
+            `
+            type: exponential;
+            color:#9aab91;
+            density:0.005;
+            `
+        );
+
+
+        statusBar.textContent =
+            "SAFE SHELTER";
+
+
+        hideAllButtons();
+
+
+        setMessage(
+
+            "THE ANIMAL IS SAFE",
+
+            "You stopped. You helped. The animal has reached a safe place where it can receive food, water and professional care."
+
+        );
+
+
+        showButton(
+            restartButton
+        );
+
+
+        speak(
+            "The animal is safe. You chose to help."
+        );
+
+
+        fadeIn();
+
+    }
+);
+
+
+/* ============================================================
+   RESTART
+============================================================ */
+
+restartButton.addEventListener(
+    "click",
+    () => {
+
+        restartGame();
+
+    }
+);
+
+
+function restartGame() {
+
+    stopDogAmbient();
+
+
+    helpProgress = {
+
+        food: false,
+
+        water: false,
+
+        aid: false,
+
+        shelter: false
+
+    };
+
+
+    initializeGame();
+
+
+    sky.setAttribute(
+        "color",
+        "#68737c"
+    );
+
+
+    scene.setAttribute(
+        "fog",
+        `
+        type: exponential;
+        color:#68737c;
+        density:0.01;
+        `
+    );
+
+
+    statusBar.textContent =
+        "HUMAN PERSPECTIVE";
+
+
+    setMessage(
+
+        "IN THEIR PAWS",
+
+        "You are standing near an injured stray dog. What would you do?"
+
+    );
+
+
+    updateProgress();
+
+
+    speak(
+        "The experience has restarted."
+    );
+
+}
+
+
+/* ============================================================
+   KEYBOARD
+============================================================ */
+
+window.addEventListener(
+    "keydown",
+    event => {
+
+        const key =
+            event.key.toLowerCase();
+
+
+        if (
+            key === "w" ||
+            key === "a" ||
+            key === "s" ||
+            key === "d"
+        ) {
+
+            keys[key] =
+                true;
+
+        }
+
+    }
+);
+
+
+window.addEventListener(
+    "keyup",
+    event => {
+
+        const key =
+            event.key.toLowerCase();
+
+
+        if (
+            key === "w" ||
+            key === "a" ||
+            key === "s" ||
+            key === "d"
+        ) {
+
+            keys[key] =
+                false;
+
+        }
+
+    }
+);
+
+
+/* ============================================================
+   MOVEMENT
+============================================================ */
+
+function updateMovement() {
+
+    if (
+        state ===
+        STATES.COMPLETE
+    ) {
+
+        return;
+
+    }
+
+
+    const currentSpeed =
+        state === STATES.DOG
+            ? dogSpeed
+            : humanSpeed;
+
+
+    const position =
+        player.object3D.position;
+
+
+    /*
+     * Player rotation
+     */
+
+    const rotation =
+        player.object3D.rotation.y;
+
+
+    /*
+     * Forward
+     */
+
+    let forward =
+        0;
+
+
+    let right =
+        0;
+
+
+    if (keys.w) {
+        forward += 1;
+    }
+
+
+    if (keys.s) {
+        forward -= 1;
+    }
+
+
+    if (keys.d) {
+        right += 1;
+    }
+
+
+    if (keys.a) {
+        right -= 1;
+    }
+
+
+    if (
+        forward === 0 &&
+        right === 0
+    ) {
+
+        return;
+
+    }
+
+
+    const forwardX =
+        Math.sin(rotation);
+
+
+    const forwardZ =
+        Math.cos(rotation);
+
+
+    const rightX =
+        Math.cos(rotation);
+
+
+    const rightZ =
+        -Math.sin(rotation);
+
+
+    position.x +=
+        forwardX *
+        forward *
+        currentSpeed;
+
+
+    position.z +=
+        forwardZ *
+        forward *
+        currentSpeed;
+
+
+    position.x +=
+        rightX *
+        right *
+        currentSpeed;
+
+
+    position.z +=
+        rightZ *
+        right *
+        currentSpeed;
+
+
+    /*
+     * HUMAN boundaries
+     */
+
+    if (
+        state ===
+        STATES.HUMAN
+    ) {
+
+        position.x =
+            Math.max(
+                -5.5,
+                Math.min(
+                    5.5,
+                    position.x
+                )
+            );
+
+
+        position.z =
+            Math.max(
+                -25,
+                Math.min(
+                    12,
+                    position.z
+                )
+            );
+
+    }
+
+
+    /*
+     * DOG boundaries
+     */
+
+    if (
+        state ===
+        STATES.DOG
+    ) {
+
+        position.x =
+            Math.max(
+                -3,
+                Math.min(
+                    3,
+                    position.x
+                )
+            );
+
+
+        position.z =
+            Math.max(
+                -9,
+                Math.min(
+                    -2.5,
+                    position.z
+                )
+            );
+
+    }
+
+}
+
+
+/* ============================================================
+   DOG EFFECTS
+============================================================ */
+
+let lastWhimperTime =
+    0;
+
+
+function updateDogEffects(
+    time
+) {
+
+    if (
+        state !== STATES.DOG
+    ) {
+
+        return;
+
+    }
+
+
+    /*
+     * Small body-like breathing effect
+     */
+
+    const breathing =
+        Math.sin(
+            time * 0.004
+        ) *
+        0.01;
+
+
+    camera.object3D.position.y =
+        0.65 +
+        breathing;
+
+
+    /*
+     * Subtle instability
+     */
+
+    camera.object3D.rotation.z =
+        Math.sin(
+            time * 0.0012
+        ) *
+        0.004;
+
+
+    /*
+     * Periodic whimper
+     */
+
+    if (
+        time -
+        lastWhimperTime >
+        9000
+    ) {
+
+        lastWhimperTime =
+            time;
+
+        whimper();
+
+    }
+
+}
+
+
+/* ============================================================
+   MAIN LOOP
+============================================================ */
+
+function gameLoop(
+    timestamp
+) {
+
+    updateMovement();
+
+    updateDogEffects(
+        timestamp
+    );
+
+    requestAnimationFrame(
+        gameLoop
+    );
+
+}
+
+
+requestAnimationFrame(
+    gameLoop
+);
+
+
+/* ============================================================
+   A-FRAME READY
+============================================================ */
+
+scene.addEventListener(
+    "loaded",
+    () => {
+
+        initializeGame();
+
+    }
+);
+
+
+/* ============================================================
+   MOUSE HELP
+============================================================ */
+
+document.addEventListener(
+    "click",
+    () => {
+
+        /*
+         * Browsers allow audio after
+         * user interaction.
+         */
+
+        initAudio();
+
+        if (
+            audioContext &&
+            audioContext.state ===
+            "suspended"
+        ) {
+
+            audioContext.resume();
+
+        }
+
+    }
+);
+
+
+/* ============================================================
+   CLEANUP
+============================================================ */
+
+window.addEventListener(
+    "beforeunload",
+    () => {
+
+        stopDogAmbient();
+
+        if (
+            "speechSynthesis" in
+            window
+        ) {
+
+            window.speechSynthesis.cancel();
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
